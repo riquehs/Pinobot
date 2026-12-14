@@ -1,6 +1,7 @@
 services:
   bot:
     build: .
+    image: ghcr.io/riquehs/pinobot:${IMAGE_TAG:-latest}
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
