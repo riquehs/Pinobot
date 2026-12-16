@@ -41,6 +41,8 @@ jobs:
           tags: |
             ghcr.io/riquehs/pinobot:${{ github.sha }}
             ghcr.io/riquehs/pinobot:latest
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
 
   deploy:
     needs: build
