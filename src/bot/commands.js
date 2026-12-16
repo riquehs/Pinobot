@@ -4,6 +4,7 @@ import {
   CHATS_PERMITIDOS,
   ESTILO_RESENHA,
   GEMINI_API_KEY,
+  INSTRUCAO_IDENTIDADE,
   PERMITIR_TODOS_CHATS,
   PREFIXO,
   REGEX_CHAMADA
@@ -14,7 +15,7 @@ import {
   ehMensagemFinanceira,
   processarMensagemFinanceira
 } from '../expenses/index.js';
-import { consultarIA, transcreverAudio } from '../ai/index.js';
+import { analisarMidia, consultarIA, transcreverAudio } from '../ai/index.js';
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
 import { criarFigurinha } from '../stickers/index.js';
 import { criarFigurinhaComSom } from '../stickers/sound/index.js';
@@ -274,8 +275,37 @@ export async function processarComando(
     default:
       {
         const pergunta = corpo || textoCitado;
-        if (!pergunta) {
+        const mensagemCitada = obterCitacaoComoMensagem(msg, contexto);
+        const midiaAtual = obterMidia(msg.message);
+        const midiaCitacao = obterMidia(mensagemCitada?.message);
+        const midiaSelecionada = midiaAtual
+          ? { midia: midiaAtual, mensagem: msg }
+          : midiaCitacao
+            ? { midia: midiaCitacao, mensagem: mensagemCitada }
+            : null;
+        if (!pergunta && !midiaSelecionada) {
           await responder(socket, msg, `Uso: ${PREFIXO} [pergunta ou pedido].`);
+          break;
+        }
+
+        if (midiaSelecionada) {
+          const { detalhe } = midiaSelecionada.midia;
+          if (Number(detalhe.fileLength ?? 0) > LIMITE_AUDIO_TRANSCRICAO_BYTES) {
+            await responder(socket, msg, 'A mídia precisa ter no máximo 14 MiB para análise.');
+            break;
+          }
+          const buffer = await downloadMediaMessage(
+            midiaSelecionada.mensagem,
+            'buffer',
+            {},
+            { logger, reuploadRequest: socket.updateMediaMessage }
+          );
+          const respostaMidia = await analisarMidia(
+            { buffer, mimetype: detalhe.mimetype },
+            pergunta,
+            `${ESTILO_RESENHA} Responda sempre em português do Brasil. Analise a mídia com atenção e responda ao pedido diretamente.\n\n${INSTRUCAO_IDENTIDADE}`
+          );
+          await responder(socket, msg, respostaMidia);
           break;
         }
 

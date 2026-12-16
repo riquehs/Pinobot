@@ -22,7 +22,6 @@ test('pino ts orienta responder a uma mensagem de áudio', async () => {
   process.env.PERMITIR_TODOS_CHATS = 'true';
   process.env.APENAS_EU = 'false';
   process.env.GEMINI_API_KEY = 'test-key';
-  process.env.OPENROUTER_API_KEY = 'test-openrouter-key';
   const { processarComando } = await import('../src/bot/commands.js');
   const { PREFIXO } = await import('../src/config.js');
   const enviadas = [];
@@ -45,7 +44,7 @@ test('exige pino para continuar e usa o histórico da conversa', async () => {
   globalThis.fetch = async (_url, opcoes) => {
     requisicoes.push(JSON.parse(opcoes.body));
     return new Response(JSON.stringify({
-      choices: [{ message: { content: 'Resposta que cria contexto' } }]
+      candidates: [{ content: { parts: [{ text: 'Resposta que cria contexto' }] } }]
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
   const socket = { sendMessage: async () => {} };
@@ -85,9 +84,9 @@ test('exige pino para continuar e usa o histórico da conversa', async () => {
   }
 
   assert.equal(requisicoes.length, 2);
-  assert.deepEqual(requisicoes[1].messages.slice(1), [
-    { role: 'user', content: 'explica a fotossíntese' },
-    { role: 'assistant', content: 'Resposta que cria contexto' },
-    { role: 'user', content: 'e como isso funciona' }
+  assert.deepEqual(requisicoes[1].contents, [
+    { role: 'user', parts: [{ text: 'explica a fotossíntese' }] },
+    { role: 'model', parts: [{ text: 'Resposta que cria contexto' }] },
+    { role: 'user', parts: [{ text: 'e como isso funciona' }] }
   ]);
 });

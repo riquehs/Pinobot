@@ -114,15 +114,9 @@ export async function conectarWhatsApp() {
       try {
         await processarComando(socket, msg);
       } catch (erro) {
-        const erroDeLimiteOpenRouter = erro instanceof Error
-          && erro.message.includes('OpenRouter não retornou texto (finish_reason: length');
         const erroDoProvedorIa = erro instanceof Error
-          && /OpenRouter|Gemini|OPENROUTER_API_KEY|GEMINI_API_KEY/i.test(erro.message);
-        if (erroDeLimiteOpenRouter) {
-          console.warn('OpenRouter atingiu o limite de geração sem retornar texto; revise OPENROUTER_MODEL se persistir.');
-        } else {
-          console.error('Erro ao processar mensagem:', erro);
-        }
+          && /Gemini|GEMINI_API_KEY/i.test(erro.message);
+        console.error('Erro ao processar mensagem:', erro);
         if (msg.key?.remoteJid) {
           try {
             const mensagemErro = erroDoProvedorIa

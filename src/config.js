@@ -28,9 +28,6 @@ export const INSTRUCAO_IDENTIDADE = 'Você é o Pino, um assistente virtual. Voc
 export const PORTA = Number(process.env.PORT) || 8000;
 export const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim();
 export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim()
-  || 'gemini-4-hydrogen';
+  || 'gemini-3.8-flash';
 export const GEMINI_TRANSCRIPTION_MODEL = process.env.GEMINI_TRANSCRIPTION_MODEL?.trim()
-  || 'gemini-4-hydrogen';
-export const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY?.trim();
-export const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL?.trim()
-  || 'openrouter/free';
+  || 'gemini-transcribe-1';

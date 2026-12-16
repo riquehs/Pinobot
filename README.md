@@ -43,17 +43,15 @@ Edite o `.env`:
 
 | Variável | Uso |
 | --- | --- |
-| `OPENROUTER_API_KEY` | Sua chave secreta da API OpenRouter, obtida em [openrouter.ai/keys](https://openrouter.ai/keys). |
-| `OPENROUTER_MODEL` | Identificador do modelo; `openrouter/free` escolhe aleatoriamente entre modelos gratuitos disponíveis, então as respostas podem variar entre mensagens. |
-| `GEMINI_API_KEY` | Chave Google AI Studio; necessária para transcrever áudio. Também atende conversas quando não há chave OpenRouter. |
-| `GEMINI_MODEL` | Modelo de conversa Gemini; padrão `gemini-4-hydrogen`. |
-| `GEMINI_TRANSCRIPTION_MODEL` | Modelo de transcrição; padrão `gemini-4-hydrogen`. |
+| `GEMINI_API_KEY` | Chave da API obtida no Google AI Studio; usada para conversa, transcrição e análise de mídia. |
+| `GEMINI_MODEL` | Modelo para conversa e análise de imagens/vídeos; padrão `gemini-3.8-flash`. |
+| `GEMINI_TRANSCRIPTION_MODEL` | Modelo dedicado à transcrição; padrão `gemini-transcribe-1`. |
 | `ADMIN_JID` | JID individual do administrador (`@s.whatsapp.net` ou `@lid`), usado para permitir ou revogar chats e controlar gastos. |
 | `CHATS_PERMITIDOS` | JIDs autorizados, separados por vírgula. Pode ficar vazio para liberar chats com `pino permitir`. |
 | `PERMITIR_TODOS_CHATS` | Use `true` para liberar todos os chats; o padrão `false` é mais seguro. |
 | `PORT` | Porta do servidor de saúde; padrão `8000`. |
 
-Se as chaves OpenRouter e Gemini estiverem preenchidas, OpenRouter é usado para conversas e resumos. A transcrição sempre usa Gemini. Nunca publique o `.env` nem a pasta `auth_info/`.
+Toda a IA usa a API do Google AI Studio. `gemini-3.8-flash` atende conversa e análise multimodal; `gemini-transcribe-1` faz transcrição de áudio. A cota gratuita varia por projeto e pode ser consultada no painel de limites do AI Studio. No plano gratuito, o conteúdo enviado pode ser usado pelo Google para melhorar produtos. Nunca publique o `.env` nem a pasta `auth_info/`.
 
 ## Permissões dos chats
 
@@ -61,7 +59,7 @@ Para liberar chats pelo comando, configure `ADMIN_JID`, mantenha `CHATS_PERMITID
 
 ## Comandos
 
-Mencione `pino` em cada mensagem para chamar a IA; responder a uma mensagem do bot, por si só, não aciona uma resposta. O bot usa até oito trocas recentes do mesmo chat como contexto e tenta manter o assunto principal. O histórico fica apenas na memória e é apagado após uma hora sem atividade ou ao reiniciar. Como `openrouter/free` pode escolher um modelo diferente a cada chamada, a qualidade da continuidade também varia; o terminal mostra o modelo selecionado e a quantidade de mensagens de contexto enviadas. Para os comandos de mídia, envie o comando na legenda ou responda à mídia:
+Mencione `pino` para chamar a IA. Para analisar imagem ou vídeo, escreva `pino` com a pergunta na legenda ou responda à mídia com `pino [pergunta]`.
 
 | Comando | Ação |
 | --- | --- |
@@ -69,6 +67,7 @@ Mencione `pino` em cada mensagem para chamar a IA; responder a uma mensagem do b
 | `pino permitir` / `pino revogar` | Libera ou bloqueia o chat atual; só o administrador. |
 | `pino id` | Mostra o JID do chat. |
 | `pino ts` | Transcreve o áudio respondido; requer `GEMINI_API_KEY` e aceita até 14 MiB. |
+| `pino [pergunta]` | Analisa imagem ou vídeo enviado ou citado; aceita até 14 MiB. |
 | `pino resumir` | Resume a mensagem respondida. |
 | `!s` ou `!s <link>` | Cria figurinha sem som de imagem, GIF, vídeo curto ou link público compatível. |
 | `!som` ou `!f` | Cria figurinha animada com som a partir de vídeo de até 10 segundos. |
@@ -88,7 +87,7 @@ A sessão do WhatsApp fica em `auth_info/`; não compartilhe nem publique essa p
 
 ## Solução de problemas
 
-- **IA não responde:** confirme a chave do provedor no `.env`; com OpenRouter, verifique a disponibilidade e a cota do modelo gratuito.
+- **IA não responde:** confirme `GEMINI_API_KEY` no `.env` e verifique os limites do projeto no painel do Google AI Studio.
 - **Transcrição falha:** configure `GEMINI_API_KEY`, responda à mensagem de áudio com `pino ts` e verifique o erro no terminal.
 - **Figurinha falha:** confirme que FFmpeg está disponível; para links, verifique se o vídeo é público e se `yt-dlp` está instalado.
 - **WhatsApp desconectou:** autentique novamente pelo QR Code. Não apague `auth_info/` sem precisar refazer o pareamento.
