@@ -29,6 +29,7 @@ import {
   obterAudio,
   obterContexto,
   obterCitacaoComoMensagem,
+  obterMidia,
   responder
 } from './messages.js';
 

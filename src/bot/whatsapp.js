@@ -114,9 +114,16 @@ export async function conectarWhatsApp() {
       try {
         await processarComando(socket, msg);
       } catch (erro) {
-        const erroDoProvedorIa = erro instanceof Error
-          && /Gemini|GEMINI_API_KEY/i.test(erro.message);
-        console.error('Erro ao processar mensagem:', erro);
+        const mensagemErroInterna = erro instanceof Error ? erro.message : String(erro);
+        const erroDoProvedorIa = /Gemini|GEMINI_API_KEY|generativelanguage\.googleapis\.com|API_KEY_INVALID/i
+          .test(mensagemErroInterna);
+        if (erroDoProvedorIa) {
+          console.error('Falha ao processar mensagem com o Gemini.', {
+            status: erro?.status ?? 'desconhecido'
+          });
+        } else {
+          console.error('Erro ao processar mensagem:', erro);
+        }
         if (msg.key?.remoteJid) {
           try {
             const mensagemErro = erroDoProvedorIa
