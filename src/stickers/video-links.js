@@ -79,6 +79,7 @@ function executarYtDlp(url, diretorio) {
     '--no-warnings',
     '--quiet',
     '--no-progress',
+    '--compat-options', 'no-certifi',
     '--max-filesize', `${TAMANHO_MAXIMO_BYTES}`,
     '--format', 'best[height<=480]/best',
     '--download-sections', `*0-${DURACAO_MAXIMA_SEGUNDOS}`,
