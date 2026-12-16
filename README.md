@@ -43,15 +43,17 @@ Edite o `.env`:
 
 | Variável | Uso |
 | --- | --- |
-| `GEMINI_API_KEY` | Chave da API obtida no Google AI Studio; usada para conversa, transcrição e análise de mídia. |
-| `GEMINI_MODEL` | Modelo para conversa e análise de imagens/vídeos; padrão `gemini-3.8-flash`. |
+| `OPENROUTER_API_KEY` | Chave OpenRouter para conversas por texto. |
+| `OPENROUTER_MODEL` | Modelo de conversa; padrao `openrouter/free`. |
+| `GEMINI_API_KEY` | Chave Google AI Studio para transcricao de audio e analise de midia. |
+| `GEMINI_MODEL` | Modelo Gemini para analise de imagens/videos; padrao `gemini-3.8-flash`. |
 | `GEMINI_TRANSCRIPTION_MODEL` | Modelo dedicado à transcrição; padrão `gemini-transcribe-1`. |
 | `ADMIN_JID` | JID individual do administrador (`@s.whatsapp.net` ou `@lid`), usado para permitir ou revogar chats e controlar gastos. |
 | `CHATS_PERMITIDOS` | JIDs autorizados, separados por vírgula. Pode ficar vazio para liberar chats com `pino permitir`. |
 | `PERMITIR_TODOS_CHATS` | Use `true` para liberar todos os chats; o padrão `false` é mais seguro. |
 | `PORT` | Porta do servidor de saúde; padrão `8000`. |
 
-Toda a IA usa a API do Google AI Studio. `gemini-3.8-flash` atende conversa e análise multimodal; `gemini-transcribe-1` faz transcrição de áudio. A cota gratuita varia por projeto e pode ser consultada no painel de limites do AI Studio. No plano gratuito, o conteúdo enviado pode ser usado pelo Google para melhorar produtos. Nunca publique o `.env` nem a pasta `auth_info/`.
+Conversas por texto usam OpenRouter Free, que seleciona entre modelos gratuitos disponiveis; disponibilidade e velocidade variam por modelo/provedor. Analise de imagens/videos e transcricao de audio continuam usando Gemini. Nunca publique `.env` nem a pasta `auth_info/`.
 
 ## Permissões dos chats
 
@@ -66,7 +68,9 @@ Mencione `pino` para chamar a IA. Para analisar imagem ou vídeo, escreva `pino`
 | `pino menu` ou `pino ajuda` | Mostra os comandos. |
 | `pino permitir` / `pino revogar` | Libera ou bloqueia o chat atual; só o administrador. |
 | `pino id` | Mostra o JID do chat. |
-| `pino ts` | Transcreve o áudio respondido; requer `GEMINI_API_KEY` e aceita até 14 MiB. |
+| `OPENROUTER_API_KEY` | Chave OpenRouter para conversas por texto. |
+| `OPENROUTER_MODEL` | Modelo de conversa; padrao `openrouter/free`. |
+| `GEMINI_API_KEY` | Chave Google AI Studio para transcricao de audio e analise de midia. |
 | `pino [pergunta]` | Analisa imagem ou vídeo enviado ou citado; aceita até 14 MiB. |
 | `pino resumir` | Resume a mensagem respondida. |
 | `!s` ou `!s <link>` | Cria figurinha sem som de imagem, GIF, vídeo curto ou link público compatível. |
@@ -87,8 +91,12 @@ A sessão do WhatsApp fica em `auth_info/`; não compartilhe nem publique essa p
 
 ## Solução de problemas
 
-- **IA não responde:** confirme `GEMINI_API_KEY` no `.env` e verifique os limites do projeto no painel do Google AI Studio.
-- **Transcrição falha:** configure `GEMINI_API_KEY`, responda à mensagem de áudio com `pino ts` e verifique o erro no terminal.
+| `OPENROUTER_API_KEY` | Chave OpenRouter para conversas por texto. |
+| `OPENROUTER_MODEL` | Modelo de conversa; padrao `openrouter/free`. |
+| `GEMINI_API_KEY` | Chave Google AI Studio para transcricao de audio e analise de midia. |
+| `OPENROUTER_API_KEY` | Chave OpenRouter para conversas por texto. |
+| `OPENROUTER_MODEL` | Modelo de conversa; padrao `openrouter/free`. |
+| `GEMINI_API_KEY` | Chave Google AI Studio para transcricao de audio e analise de midia. |
 - **Figurinha falha:** confirme que FFmpeg está disponível; para links, verifique se o vídeo é público e se `yt-dlp` está instalado.
 - **WhatsApp desconectou:** autentique novamente pelo QR Code. Não apague `auth_info/` sem precisar refazer o pareamento.
 - **Servidor de saúde:** acesse `http://localhost:8000`; a resposta esperada é `Bot Online`.

@@ -115,10 +115,10 @@ export async function conectarWhatsApp() {
         await processarComando(socket, msg);
       } catch (erro) {
         const mensagemErroInterna = erro instanceof Error ? erro.message : String(erro);
-        const erroDoProvedorIa = /Gemini|GEMINI_API_KEY|generativelanguage\.googleapis\.com|API_KEY_INVALID/i
+        const erroDoProvedorIa = /Gemini|GEMINI_API_KEY|generativelanguage\.googleapis\.com|API_KEY_INVALID|OpenRouter|OPENROUTER_API_KEY|openrouter\.ai/i
           .test(mensagemErroInterna);
         if (erroDoProvedorIa) {
-          console.error('Falha ao processar mensagem com o Gemini.', {
+          console.error('Falha ao processar mensagem com o provedor de IA.', {
             status: erro?.status ?? 'desconhecido'
           });
         } else {
