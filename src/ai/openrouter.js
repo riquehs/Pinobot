@@ -42,5 +42,12 @@ export async function consultarOpenRouter(pergunta, instrucaoSistema, historico 
       ? conteudo.map((parte) => parte?.text ?? '').join('').trim()
       : '';
 
-  return texto || 'Não consegui gerar uma resposta desta vez.';
+  // Alguns modelos vazam marcadores de controle como texto comum na resposta.
+  // Eles não são parte da mensagem que deve chegar ao WhatsApp.
+  const textoLimpo = texto
+    .replace(/<\/?tool_call>/gi, '')
+    .replace(/<\|(?:tool_call|\/tool_call)\|>/gi, '')
+    .trim();
+
+  return textoLimpo || 'Não consegui gerar uma resposta desta vez.';
 }
